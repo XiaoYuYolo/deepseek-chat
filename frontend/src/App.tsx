@@ -128,6 +128,7 @@ export default function App() {
 
   async function changeModel(next: string) {
     setModel(next)
+    if (next !== 'deepseek-flash') setWebSearch(false)
     if (activeId) {
       try {
         const updated = await updateConversation(activeId, { model: next })

@@ -79,7 +79,7 @@ class ChatTests(BaseTestCase):
                 "content": "你好",
                 "model": "deepseek-v4-pro",
                 "thinking": True,
-                "web_search": True,
+                "web_search": False,
             },
             headers=self.headers,
         )
@@ -87,7 +87,7 @@ class ChatTests(BaseTestCase):
         call = captured[0]
         self.assertEqual(call["model"], "deepseek-v4-pro")
         self.assertTrue(call["thinking"])
-        self.assertTrue(call["web_search"])
+        self.assertFalse(call["web_search"])
         self.assertEqual(call["messages"][-1], {"role": "user", "content": "你好"})
 
     def test_chat_stream_upstream_error_emits_error_and_saves_partial(self):
@@ -200,6 +200,15 @@ class ChatTests(BaseTestCase):
         self.assertEqual(history[1]["role"], "assistant")
         self.assertEqual(history[1]["reasoning_content"], "之前的思考")
         self.assertEqual(history[-1], {"role": "user", "content": "继续"})
+
+    def test_chat_web_search_rejects_non_flash_model_400(self):
+        r = self.client.post(
+            "/api/chat/stream",
+            json={"conversation_id": self.cid, "content": "今天天气", "model": "deepseek-v4-pro", "web_search": True},
+            headers=self.headers,
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["detail"], "联网搜索仅支持 deepseek-flash 模型")
 
     def test_chat_rejects_unauthenticated_401(self):
         r = self.client.post(

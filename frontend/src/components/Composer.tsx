@@ -69,6 +69,8 @@ export function Composer({
               type="button"
               className={`toggle ${webSearch ? 'active' : ''}`}
               onClick={onToggleWebSearch}
+              disabled={model !== 'deepseek-flash'}
+              title={model !== 'deepseek-flash' ? '联网搜索仅支持 DeepSeek-V4.1-Flash' : undefined}
             >
               联网搜索
             </button>

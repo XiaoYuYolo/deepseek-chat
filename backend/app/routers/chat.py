@@ -104,6 +104,8 @@ async def event_generator(
 async def chat_stream(body: ChatRequest, user: dict = Depends(get_current_user)):
     if body.model not in ALLOWED_MODELS:
         raise HTTPException(status_code=400, detail="不支持的模型")
+    if body.web_search and body.model != "deepseek-flash":
+        raise HTTPException(status_code=400, detail="联网搜索仅支持 deepseek-flash 模型")
     content = body.content.strip()
     if not content:
         raise HTTPException(status_code=400, detail="消息不能为空")
