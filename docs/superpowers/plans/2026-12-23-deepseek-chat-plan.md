@@ -16,7 +16,7 @@
 - 模型白名单：`deepseek-flash`（显示 `DeepSeek-V4.1-Flash`）、`deepseek-v4-pro`（显示 `DeepSeek-V4-Pro`）
 - `.env` 含密钥，禁止入库；仓库只提交 `.env.example`
 - `main` 只经 PR 合入；所有开发在 `feature/*` → `dev`，禁止在 `main` 提交/推送
-- 本地开发 MySQL：`root/root@127.0.0.1:3306`；测试库 `deepseek_chat_test`，开发库 `deepseek_chat`
+- 本地开发 MySQL：`127.0.0.1:3306`（凭据经环境变量提供）；测试库 `deepseek_chat_test`，开发库 `deepseek_chat`
 - 官方 API 基址 `https://api.deepseek.com`，路径 `/chat/completions`
 - 用户可见文案使用简体中文
 - 后端测试命令：`cd backend && python -m pytest -q`；前端构建：`cd frontend && npm run build`；前端测试：`cd frontend && npm test`
@@ -49,7 +49,7 @@
 ```
 DEEPSEEK_API_KEY=sk-your-key
 DEEPSEEK_BASE_URL=https://api.deepseek.com
-DATABASE_URL=mysql+pymysql://root:root@127.0.0.1:3306/deepseek_chat?charset=utf8mb4
+DATABASE_URL=mysql+pymysql://<user>:<password>@127.0.0.1:3306/deepseek_chat?charset=utf8mb4
 JWT_SECRET=change-me-in-production
 MYSQL_ROOT_PASSWORD=root
 ```
@@ -174,19 +174,19 @@ pythonpath = .
 testpaths = tests
 asyncio_mode = auto
 ```
-安装：`cd backend && python -m pip install -r requirements-dev.txt`。创建开发库：`python -c "import pymysql; c=pymysql.connect(host='127.0.0.1',user='root',password='root'); c.cursor().execute('CREATE DATABASE IF NOT EXISTS deepseek_chat CHARACTER SET utf8mb4'); c.close()"`。
+安装：`cd backend && python -m pip install -r requirements-dev.txt`。创建开发库：`mysql -u <user> -p -e "CREATE DATABASE IF NOT EXISTS deepseek_chat CHARACTER SET utf8mb4"`。
 
 - [ ] **Step 2: 写 conftest 与失败测试**
 
 `backend/tests/conftest.py`：
 ```python
 import os
-os.environ["DATABASE_URL"] = "mysql+pymysql://root:root@127.0.0.1:3306/deepseek_chat_test?charset=utf8mb4"
+os.environ["DATABASE_URL"] = "mysql+pymysql://<user>:<password>@127.0.0.1:3306/deepseek_chat_test?charset=utf8mb4"
 os.environ.setdefault("DEEPSEEK_API_KEY", "test-key")
 os.environ.setdefault("JWT_SECRET", "test-secret")
 
 import pymysql
-_conn = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="root")
+_conn = pymysql.connect(host="127.0.0.1", port=3306, user=os.environ.get("TEST_DB_USER", "root"), password=os.environ.get("TEST_DB_PASSWORD", ""))
 _conn.cursor().execute("CREATE DATABASE IF NOT EXISTS deepseek_chat_test CHARACTER SET utf8mb4")
 _conn.close()
 

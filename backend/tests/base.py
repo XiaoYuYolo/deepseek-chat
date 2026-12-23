@@ -1,7 +1,11 @@
 import os
 import unittest
 
-os.environ["DATABASE_URL"] = "mysql+pymysql://root:root@127.0.0.1:3306/deepseek_chat_test?charset=utf8mb4"
+_DB_USER = os.environ.get("TEST_DB_USER", "root")
+_DB_PASSWORD = os.environ.get("TEST_DB_PASSWORD", "")
+os.environ["DATABASE_URL"] = (
+    f"mysql+pymysql://{_DB_USER}:{_DB_PASSWORD}@127.0.0.1:3306/deepseek_chat_test?charset=utf8mb4"
+)
 os.environ.setdefault("DEEPSEEK_API_KEY", "test-key")
 os.environ.setdefault("JWT_SECRET", "test-secret")
 
@@ -13,7 +17,7 @@ from app.main import app
 
 
 def _ensure_test_db() -> None:
-    conn = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="root")
+    conn = pymysql.connect(host="127.0.0.1", port=3306, user=_DB_USER, password=_DB_PASSWORD)
     try:
         with conn.cursor() as cur:
             cur.execute("CREATE DATABASE IF NOT EXISTS deepseek_chat_test CHARACTER SET utf8mb4")

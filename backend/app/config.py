@@ -22,7 +22,7 @@ class Settings:
 
         self.database_url = get(
             "DATABASE_URL",
-            "mysql+pymysql://root:root@127.0.0.1:3306/deepseek_chat?charset=utf8mb4",
+            "mysql+pymysql://localhost:3306/deepseek_chat?charset=utf8mb4",
         )
         self.deepseek_api_key = get("DEEPSEEK_API_KEY", "")
         self.deepseek_base_url = get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
