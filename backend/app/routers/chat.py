@@ -84,7 +84,7 @@ async def event_generator(
                     )
                     message_id = cur.lastrowid
                     cur.execute(
-                        "UPDATE conversations SET model = %s, updated_at = NOW() WHERE id = %s",
+                        "UPDATE conversations SET model = %s, updated_at = NOW(6) WHERE id = %s",
                         (model, conversation_id),
                     )
                     cur.execute("SELECT title FROM conversations WHERE id = %s", (conversation_id,))
@@ -128,12 +128,12 @@ async def chat_stream(body: ChatRequest, user: dict = Depends(get_current_user))
             if title == "新对话":
                 title = content[:30]
                 cur.execute(
-                    "UPDATE conversations SET title = %s, model = %s, updated_at = NOW() WHERE id = %s",
+                    "UPDATE conversations SET title = %s, model = %s, updated_at = NOW(6) WHERE id = %s",
                     (title, body.model, body.conversation_id),
                 )
             else:
                 cur.execute(
-                    "UPDATE conversations SET model = %s, updated_at = NOW() WHERE id = %s",
+                    "UPDATE conversations SET model = %s, updated_at = NOW(6) WHERE id = %s",
                     (body.model, body.conversation_id),
                 )
         rows = _load_messages(conn, body.conversation_id)

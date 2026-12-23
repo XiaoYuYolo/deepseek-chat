@@ -27,7 +27,7 @@ SCHEMA = [
         title VARCHAR(200) NOT NULL DEFAULT '新对话',
         model VARCHAR(50) NOT NULL DEFAULT 'deepseek-flash',
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
         INDEX idx_conversations_user (user_id),
         CONSTRAINT fk_conversations_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

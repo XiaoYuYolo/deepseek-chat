@@ -86,7 +86,7 @@ def update_conversation(
             updates.append("model = %s")
             params.append(body.model)
         if updates:
-            updates.append("updated_at = NOW()")
+            updates.append("updated_at = NOW(6)")
             params.extend([conversation_id, user["id"]])
             with conn.cursor() as cur:
                 cur.execute(
