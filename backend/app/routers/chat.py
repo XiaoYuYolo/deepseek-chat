@@ -19,7 +19,8 @@ def sse(event: str, data: dict) -> str:
 
 
 def build_history(messages: list[dict], web_search: bool) -> list[dict]:
-    history = []
+    today = datetime.now().strftime("%Y-%m-%d")
+    history = [{"role": "system", "content": f"当前日期是 {today}。请以该日期为准进行联网搜索和回答。"}]
     for m in messages:
         item = {"role": m["role"], "content": m["content"]}
         if web_search and m["role"] == "assistant":

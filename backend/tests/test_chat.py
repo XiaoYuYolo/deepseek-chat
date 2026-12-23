@@ -1,5 +1,6 @@
 import asyncio
 import json
+from datetime import datetime
 
 from app.database import get_connection
 from app.routers import chat as chat_router
@@ -196,9 +197,11 @@ class ChatTests(BaseTestCase):
             headers=self.headers,
         )
         history = captured[0]["messages"]
-        self.assertEqual(history[0], {"role": "user", "content": "之前的问题"})
-        self.assertEqual(history[1]["role"], "assistant")
-        self.assertEqual(history[1]["reasoning_content"], "之前的思考")
+        self.assertEqual(history[0]["role"], "system")
+        self.assertIn(datetime.now().strftime("%Y-%m-%d"), history[0]["content"])
+        self.assertEqual(history[1], {"role": "user", "content": "之前的问题"})
+        self.assertEqual(history[2]["role"], "assistant")
+        self.assertEqual(history[2]["reasoning_content"], "之前的思考")
         self.assertEqual(history[-1], {"role": "user", "content": "继续"})
 
     def test_chat_web_search_rejects_non_flash_model_400(self):
